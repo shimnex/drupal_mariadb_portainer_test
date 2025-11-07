@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:lts-ubi9
+    #container_name: drupal_mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: drupal
+      MARIADB_USER: drupaluser
+      MARIADB_PASSWORD: drupalpass
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - drupalnet
+ 
+  drupal:
+    image: drupal:latest
+    #container_name: drupal_app
+    restart: always
+    depends_on:
+      - mariadb
+    ports:
+      - "8080:80"
+    environment:
+      DRUPAL_DB_HOST: mariadb
+      DRUPAL_DB_NAME: drupal
+      DRUPAL_DB_USER: drupaluser
+      DRUPAL_DB_PASSWORD: drupalpass
+    volumes:
+      - drupal_data:/var/www/html
+    networks:
+      - drupalnet
+ 
+volumes:
+  mariadb_data:
+  drupal_data:
+
+networks:
+  drupalnet:
